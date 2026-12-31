@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Rideout Fun" />
+    <meta name="theme-color" content="#070520" />
+    <title>Rideout Arcade — Online Games</title>
+    <meta name="description" content="Play Rideout online browser games on iPhone and desktop — Turbo Swipe, Critter Crate, and more." />
+    <style>
+      :root {
+        --bg: #060818;
+        --surface: rgba(14, 19, 42, 0.78);
+        --border: rgba(148, 163, 184, 0.2);
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --cyan: #00e5ff;
+        --pink: #ff2a9d;
+        --orange: #ff6a00;
+        --peach: #f8bdb2;
+        --gold: #ffd000;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100dvh;
+        background:
+          radial-gradient(900px 520px at 12% -8%, rgba(0, 229, 255, 0.16), transparent 60%),
+          radial-gradient(840px 520px at 92% 4%, rgba(255, 42, 157, 0.14), transparent 60%),
+          radial-gradient(700px 480px at 50% 108%, rgba(255, 106, 0, 0.12), transparent 60%),
+          var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .wrap {
+        max-width: 980px;
+        margin: 0 auto;
+        padding:
+          max(28px, calc(env(safe-area-inset-top, 0px) + 18px))
+          max(20px, env(safe-area-inset-right, 0px))
+          max(36px, calc(env(safe-area-inset-bottom, 0px) + 22px))
+          max(20px, env(safe-area-inset-left, 0px));
+        display: flex;
+        flex-direction: column;
+        min-height: 100dvh;
+      }
+
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 14px;
+        margin-bottom: 28px;
+      }
+
+      .kicker {
+        display: inline-block;
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--cyan);
+        margin-bottom: 6px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(2rem, 5vw, 3.1rem);
+        font-weight: 900;
+        font-style: italic;
+        letter-spacing: -0.03em;
+        line-height: 1;
+      }
+
+      h1 span {
+        background: linear-gradient(90deg, var(--cyan), #ffffff 48%, var(--orange));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .header-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: rgba(15, 23, 48, 0.75);
+        border: 1px solid var(--border);
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--muted);
+      }
+
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #22c55e;
+        box-shadow: 0 0 10px #22c55e;
+      }
+
+      .games-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+        gap: 18px;
+        flex: 1;
+        align-content: start;
+      }
+
+      .game-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        text-decoration: none;
+        color: inherit;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        overflow: hidden;
+        transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        backdrop-filter: blur(14px);
+      }
+
+      .game-card:hover,
+      .game-card:focus-visible {
+        transform: translateY(-4px);
+        border-color: rgba(255, 255, 255, 0.42);
+        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+        outline: none;
+      }
+
+      .game-card:active {
+        transform: scale(0.985);
+      }
+
+      .card-banner {
+        height: 146px;
+        padding: 18px 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .banner-turbo {
+        background:
+          radial-gradient(240px 140px at 85% 25%, rgba(255, 42, 157, 0.48), transparent 70%),
+          linear-gradient(135deg, #062a52 0%, #0d1642 52%, #3a124d 100%);
+      }
+
+      .banner-critter {
+        background:
+          radial-gradient(240px 150px at 82% 22%, rgba(255, 232, 156, 0.52), transparent 68%),
+          linear-gradient(135deg, #f59e8b 0%, #f8bdb2 50%, #93c5fd 100%);
+        color: #1f1628;
+      }
+
+      .banner-hydro {
+        background:
+          radial-gradient(240px 150px at 82% 22%, rgba(56, 189, 248, 0.5), transparent 68%),
+          linear-gradient(135deg, #082032 0%, #0c4a6e 54%, #155e75 100%);
+      }
+
+      .banner-hex {
+        background:
+          radial-gradient(240px 150px at 82% 22%, rgba(251, 191, 36, 0.45), transparent 68%),
+          linear-gradient(135deg, #111827 0%, #134e4a 56%, #0f172a 100%);
+      }
+
+      .card-tags {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        position: relative;
+        z-index: 2;
+      }
+
+      .tag {
+        font-size: 0.66rem;
+        font-weight: 900;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding: 4px 9px;
+        border-radius: 999px;
+        background: rgba(6, 8, 24, 0.55);
+        color: #f8fafc;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+      }
+
+      .banner-critter .tag {
+        background: rgba(255, 255, 255, 0.68);
+        color: #2b1d36;
+        border-color: rgba(43, 29, 54, 0.14);
+      }
+
+      .card-icon {
+        position: absolute;
+        right: 18px;
+        bottom: 12px;
+        font-size: 3.4rem;
+        line-height: 1;
+        filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.35));
+        user-select: none;
+      }
+
+      .banner-title {
+        position: relative;
+        z-index: 2;
+        font-size: 1.65rem;
+        font-weight: 900;
+        font-style: italic;
+        letter-spacing: -0.02em;
+        line-height: 1.05;
+      }
+
+      .card-body {
+        padding: 18px 20px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        flex: 1;
+      }
+
+      .card-desc {
+        margin: 0;
+        font-size: 0.92rem;
+        line-height: 1.45;
+        color: #cbd5e1;
+        flex: 1;
+      }
+
+      .card-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .card-host {
+        font-size: 0.76rem;
+        font-weight: 700;
+        color: var(--muted);
+      }
+
+      .play-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 9px 16px;
+        border-radius: 12px;
+        font-size: 0.82rem;
+        font-weight: 900;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #04101d;
+        background: linear-gradient(135deg, var(--cyan), #38bdf8);
+      }
+
+      .cta-critter {
+        background: linear-gradient(135deg, #fb923c, #f472b6);
+        color: #190d1f;
+      }
+
+      .cta-hydro {
+        background: linear-gradient(135deg, #38bdf8, #2dd4bf);
+        color: #04131c;
+      }
+
+      .cta-hex {
+        background: linear-gradient(135deg, #fbbf24, #2dd4bf);
+        color: #09131c;
+      }
+
+      .soon-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        gap: 8px;
+        min-height: 260px;
+        padding: 28px 22px;
+        border-radius: 22px;
+        border: 1.5px dashed rgba(148, 163, 184, 0.28);
+        background: rgba(14, 19, 42, 0.36);
+        color: var(--muted);
+      }
+
+      .soon-icon {
+        font-size: 2rem;
+        opacity: 0.85;
+      }
+
+      .soon-card h2 {
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: var(--text);
+      }
+
+      .soon-card p {
+        margin: 0;
+        font-size: 0.86rem;
+        max-width: 26ch;
+        line-height: 1.45;
+      }
+
+      footer {
+        margin-top: 34px;
+        padding-top: 18px;
+        border-top: 1px solid rgba(148, 163, 184, 0.14);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 0.78rem;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header>
+        <div>
+          <span class="kicker">fun.rideout.xyz</span>
+          <h1>RIDEOUT <span>ARCADE</span></h1>
+        </div>
+        <div class="header-pill">
+          <span class="dot" aria-hidden="true"></span>
+          <span>Instant Browser Games • Mobile &amp; Desktop</span>
+        </div>
+      </header>
+
+      <section class="games-grid" aria-label="Online Games">
+        <a class="game-card" href="https://turbo-swipe.rideout.xyz/">
+          <div class="card-banner banner-turbo">
+            <div class="card-tags">
+              <span class="tag">3D Action</span>
+              <span class="tag">Multiplayer</span>
+            </div>
+            <div class="banner-title">TURBO SWIPE</div>
+            <div class="card-icon" aria-hidden="true">🏎️</div>
+          </div>
+          <div class="card-body">
+            <p class="card-desc">
+              High-flying 3D rocket car soccer in the 67LORD Arena. Play 1v1, 2v2, or online lobbies with 8 vehicles,
+              custom wraps, aerial flips, and instant replays.
+            </p>
+            <div class="card-footer">
+              <span class="card-host">turbo-swipe.rideout.xyz</span>
+              <span class="play-cta">Play Now →</span>
+            </div>
+          </div>
+        </a>
+
+        <a class="game-card" href="https://critter-crate.rideout.xyz/">
+          <div class="card-banner banner-critter">
+            <div class="card-tags">
+              <span class="tag">3D Puzzle</span>
+              <span class="tag">5 Modes</span>
+            </div>
+            <div class="banner-title">CRITTER CRATE</div>
+            <div class="card-icon" aria-hidden="true">🐾</div>
+          </div>
+          <div class="card-body">
+            <p class="card-desc">
+              A cute 3D puzzle game with five modes, adorable baby animals to rescue for your meadow, and a cloud who
+              sneezed.
+            </p>
+            <div class="card-footer">
+              <span class="card-host">critter-crate.rideout.xyz</span>
+              <span class="play-cta cta-critter">Play Now →</span>
+            </div>
+          </div>
+        </a>
+
+        <a class="game-card" href="https://hydroblast.rideout.xyz/">
+          <div class="card-banner banner-hydro">
+            <div class="card-tags">
+              <span class="tag">3D Sim</span>
+              <span class="tag">Relaxing</span>
+            </div>
+            <div class="banner-title">HYDROBLAST</div>
+            <div class="card-icon" aria-hidden="true">💦</div>
+          </div>
+          <div class="card-body">
+            <p class="card-desc">
+              Hyperrealistic 3D marine dry-dock power washing. Blast barnacles, algae, and rust off ship hulls with
+              precision nozzles on desktop &amp; iPhone.
+            </p>
+            <div class="card-footer">
+              <span class="card-host">hydroblast.rideout.xyz</span>
+              <span class="play-cta cta-hydro">Play Now →</span>
+            </div>
+          </div>
+        </a>
+
+        <a class="game-card" href="https://hexdrift.rideout.xyz/">
+          <div class="card-banner banner-hex">
+            <div class="card-tags">
+              <span class="tag">Word Puzzle</span>
+              <span class="tag">Hex Grid</span>
+            </div>
+            <div class="banner-title">HEXDRIFT</div>
+            <div class="card-icon" aria-hidden="true">⬡</div>
+          </div>
+          <div class="card-body">
+            <p class="card-desc">
+              Fast mobile hexagonal word game where mistakes drift the board and long words shatter tiles for big
+              combos.
+            </p>
+            <div class="card-footer">
+              <span class="card-host">hexdrift.rideout.xyz</span>
+              <span class="play-cta cta-hex">Play Now →</span>
+            </div>
+          </div>
+        </a>
+
+        <div class="soon-card" aria-label="More games coming soon">
+          <div class="soon-icon" aria-hidden="true">🕹️</div>
+          <h2>More Games Coming Soon</h2>
+          <p>New Rideout web games are in the works. Bookmark this page or add it to your iPhone Home Screen.</p>
+        </div>
+      </section>
+
+      <footer>
+        <span>Rideout Arcade • Play directly in Safari or Chrome</span>
+        <span>Tip: Tap Share → Add to Home Screen on iPhone for full-screen play</span>
+      </footer>
+    </main>
+  </body>
+</html>
