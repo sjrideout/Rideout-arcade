@@ -12,6 +12,19 @@ on:
         description: Runs the game's tests
         type: string
         required: true
+      cache:
+        description: Set to npm to keep downloaded packages between runs. Needs a package-lock.json.
+        type: string
+      site:
+        description: The folder the build makes. Publishing uses the very files that were tested.
+        type: string
+      deploy-install:
+        description: Installs what the game's server needs before publishing
+        type: string
+      worker:
+        description: The folder with the Wrangler settings, if it is not the top one
+        type: string
+        default: .
     secrets:
       CLOUDFLARE_API_TOKEN:
         required: true
@@ -25,9 +38,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: ${{ inputs.cache }}
       - run: ${{ inputs.install }}
       - run: npx playwright install --with-deps chromium
       - run: ${{ inputs.test }}
+      - uses: actions/upload-artifact@v4
+        if: inputs.site && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          name: site
+          path: ${{ inputs.site }}
+          if-no-files-found: error
 
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -35,8 +55,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        if: inputs.deploy-install
+        with:
+          node-version: 22
+          cache: ${{ inputs.cache }}
+      - if: inputs.deploy-install
+        run: ${{ inputs.deploy-install }}
+      - uses: actions/download-artifact@v4
+        if: inputs.site
+        with:
+          name: site
+          path: ${{ inputs.site }}
       - uses: cloudflare/wrangler-action@v3
         with:
           wranglerVersion: '4'
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: 46afa50c9ac72739c7fef8822be82e33
+          workingDirectory: ${{ inputs.worker }}

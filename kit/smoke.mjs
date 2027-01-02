@@ -35,7 +35,7 @@ export async function smoke({ site, ready, view = { width: 390, height: 844 }, c
   let browser;
   try {
     // Machines without a graphics chip, like GitHub's, draw in software, which is slow.
-    browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+    browser = await chromium.launch({ args: ['--mute-audio', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const context = await browser.newContext({ viewport: view, hasTouch: true, ...settings });
     // Other sites can be slow or down, and that should not fail the test.
     await context.route(u => !u.href.startsWith(url) && /^https?:$/.test(u.protocol), r => r.fulfill({ status: 200, body: '' }));

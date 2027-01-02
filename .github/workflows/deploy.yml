@@ -19,5 +19,6 @@ jobs:
     with:
       install: npm install --no-package-lock
       test: node tests/smoke.mjs
+      site: public
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
