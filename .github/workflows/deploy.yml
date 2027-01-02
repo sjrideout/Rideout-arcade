@@ -21,6 +21,7 @@ jobs:
       test: |
         node tests/smoke.mjs
         node tests/kit.mjs
+        node tests/offline.mjs
       site: public
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
