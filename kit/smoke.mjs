@@ -16,9 +16,10 @@ const TYPES = {
  * view     screen size, an upright phone unless given
  * context  more Playwright context settings, such as { deviceScaleFactor: 2 }
  * offline  true if the game must open again without a connection
+ * before   runs before the page opens: async ({ page, context }) => {}
  * play     the game's own checks: async ({ page, check, context, url }) => {}
  */
-export async function smoke({ site, ready, view = { width: 390, height: 844 }, context: settings = {}, offline = false, play }) {
+export async function smoke({ site, ready, view = { width: 390, height: 844 }, context: settings = {}, offline = false, before, play }) {
   const ROOT = resolve(site);
   const server = createServer((req, res) => {
     const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
@@ -34,8 +35,9 @@ export async function smoke({ site, ready, view = { width: 390, height: 844 }, c
   const check = (ok, what) => void (ok ? console.log('ok   ' + what) : problems.push(what));
   let browser;
   try {
-    // Machines without a graphics chip, like GitHub's, draw in software, which is slow.
-    browser = await chromium.launch({ args: ['--mute-audio', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+    // Machines without a graphics chip, like GitHub's, draw in software, which is slow. GPU=metal uses a Mac's own chip.
+    const drawing = process.env.GPU ? ['--use-angle=' + process.env.GPU] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+    browser = await chromium.launch({ args: ['--mute-audio', '--ignore-gpu-blocklist', ...drawing] });
     const context = await browser.newContext({ viewport: view, hasTouch: true, ...settings });
     // Other sites can be slow or down, and that should not fail the test.
     await context.route(u => !u.href.startsWith(url) && /^https?:$/.test(u.protocol), r => r.fulfill({ status: 200, body: '' }));
@@ -45,6 +47,7 @@ export async function smoke({ site, ready, view = { width: 390, height: 844 }, c
     page.on('console', m => m.type() === 'error' && problems.push('error in the console: ' + m.text()));
     page.on('response', r => r.status() >= 400 && problems.push(`${r.status()} for ${r.url()}`));
 
+    await before?.({ page, context });
     await page.goto(url);
     await page.waitForFunction(ready);
     await page.waitForTimeout(1000);

@@ -18,6 +18,9 @@ on:
       site:
         description: The folder the build makes. Publishing uses the very files that were tested.
         type: string
+      report:
+        description: A folder the tests write to. It is kept with the run when a test fails.
+        type: string
       deploy-install:
         description: Installs what the game's server needs before publishing
         type: string
@@ -42,6 +45,12 @@ jobs:
       - run: ${{ inputs.install }}
       - run: npx playwright install --with-deps chromium
       - run: ${{ inputs.test }}
+      - uses: actions/upload-artifact@v4
+        if: failure() && inputs.report
+        with:
+          name: report
+          path: ${{ inputs.report }}
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         if: inputs.site && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
