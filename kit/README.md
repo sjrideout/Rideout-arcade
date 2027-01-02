@@ -1,7 +1,7 @@
 # Code the games share
 
-Each game uses a numbered version (a git tag such as `kit-v3`), so a change here reaches a game only when that game moves to a newer number.
-To release a change: merge it, then tag `main` with the next number. Never move a tag that a game already uses.
+Each game uses a numbered version (a git tag such as `kit-v4`), so a change here reaches a game only when that game moves to a newer number.
+`tests/kit.mjs` checks the browser test itself. To release a change: merge it, then tag `main` with the next number. Never move a tag that a game already uses.
 
 ## Browser test: `smoke.mjs`
 
@@ -12,6 +12,7 @@ import { smoke } from 'game-kit/smoke.mjs';
 
 await smoke({
   site: 'public',
+  address: 'https://my-game.rideout.xyz/',
   ready: () => !document.getElementById('loading'),
   offline: true,
   play: async ({ page, check }) => {
@@ -24,7 +25,7 @@ await smoke({
 Install it, along with the right version of Playwright, with:
 
 ```bash
-npm install --no-save https://codeload.github.com/sjrideout/Rideout-arcade/tar.gz/refs/tags/kit-v3
+npm install --no-save https://codeload.github.com/sjrideout/Rideout-arcade/tar.gz/refs/tags/kit-v4
 ```
 
 ## Publishing: `.github/workflows/publish.yml`
@@ -32,11 +33,25 @@ npm install --no-save https://codeload.github.com/sjrideout/Rideout-arcade/tar.g
 Tests every pull request, and publishes `main` to Cloudflare once the tests pass. In the game's own workflow:
 
 ```yaml
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One at a time on main, so an older version can't finish last and replace a newer one
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   publish:
-    uses: sjrideout/Rideout-arcade/.github/workflows/publish.yml@kit-v3
+    uses: sjrideout/Rideout-arcade/.github/workflows/publish.yml@kit-v4
     with:
-      install: npm install --no-save https://codeload.github.com/sjrideout/Rideout-arcade/tar.gz/refs/tags/kit-v3
+      install: npm install --no-save https://codeload.github.com/sjrideout/Rideout-arcade/tar.gz/refs/tags/kit-v4
       test: node tests/smoke.mjs
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
