@@ -116,6 +116,36 @@ sent = [];
 check((await d.update()) && (await d.version()) === 3 && (await d.saved()) === '77', 'the next try works');
 check(!sent.includes('big.js'), 'the next try keeps what it already had');
 
+// A big game keeps some files only once they are used
+const big = (version, extra = {}) => {
+  write({ 'level 1.txt': 'one', 'level2.txt': 'two', 'level3.txt': 'three', ...extra });
+  write({ 'index.html': PAGE, 'game.js': `window.version = ${version};` });
+  return writeOffline(site, 'demo', { later: '^level' });
+};
+const get = (d, f) => d.page.evaluate(async f => fetch(f).then(r => r.text(), () => 'none'), f);
+big(4);
+await d.update();
+sent = [];
+check((await d.version()) === 4 && !sent.some(f => f.startsWith('level')), 'files for later are not downloaded before they are used');
+await get(d, 'level 1.txt');
+await get(d, 'level2.txt');
+await d.page.waitForFunction(async () => (await Promise.all(['level%201.txt', 'level2.txt'].map(f => caches.match(f)))).every(Boolean));
+await d.context.setOffline(true);
+check((await get(d, 'level 1.txt')) === 'one' && (await get(d, 'level3.txt')) === 'none', 'once used, they also open without a connection');
+await d.context.setOffline(false);
+sent = [];
+big(5, { 'level2.txt': 'two, better' });
+check((await d.update()) && sent.sort().join() === 'game.js,level2.txt,sw.js', `an update brings along the used ones (${sent})`);
+await d.context.setOffline(true);
+check((await get(d, 'level 1.txt')) === 'one' && (await get(d, 'level2.txt')) === 'two, better', 'and they are the right ones');
+await d.context.setOffline(false);
+broken = { 'level3.txt': 'from another version' };
+await get(d, 'level3.txt');
+await d.page.waitForTimeout(300);
+check(!(await d.page.evaluate(async () => !!(await caches.match('level3.txt')))), 'a file from another version is not kept');
+broken = {};
+for (const f of ['level 1.txt', 'level2.txt', 'level3.txt']) rmSync(join(site, f));
+
 // Going back to an earlier version
 release(2);
 check((await d.update()) && (await d.version()) === 2, 'going back to an earlier version works');
