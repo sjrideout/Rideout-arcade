@@ -1,0 +1,45 @@
+# Code the games share
+
+Each game uses a numbered version (a git tag such as `kit-v1`), so a change here reaches a game only when that game moves to a newer number.
+To release a change: merge it, then tag `main` with the next number. Never move a tag that a game already uses.
+
+## Browser test: `smoke.mjs`
+
+Opens the finished game on a phone-sized screen and fails on errors, missing files, or missing icons and preview pictures. The settings are described in the file.
+
+```js
+import { smoke } from 'game-kit/smoke.mjs';
+
+await smoke({
+  site: 'public',
+  ready: () => !document.getElementById('loading'),
+  offline: true,
+  play: async ({ page, check }) => {
+    await page.click('#start');
+    check(await page.locator('#board').isVisible(), 'the game starts');
+  }
+});
+```
+
+Install it, along with the right version of Playwright, with:
+
+```bash
+npm install --no-save https://codeload.github.com/sjrideout/Rideout-arcade/tar.gz/refs/tags/kit-v1
+```
+
+## Publishing: `.github/workflows/publish.yml`
+
+Tests every pull request, and publishes `main` to Cloudflare once the tests pass. In the game's own workflow:
+
+```yaml
+jobs:
+  publish:
+    uses: sjrideout/Rideout-arcade/.github/workflows/publish.yml@kit-v1
+    with:
+      install: npm install --no-save https://codeload.github.com/sjrideout/Rideout-arcade/tar.gz/refs/tags/kit-v1
+      test: node tests/smoke.mjs
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+```
+
+It publishes the files as they are in git. Games that build into a folder first need one more setting, which will be added when the first of them moves over.

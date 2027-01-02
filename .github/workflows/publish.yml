@@ -1,0 +1,42 @@
+# Tests a game and, on main, publishes it. Shared by every game: kit/README.md shows how to call it.
+name: Test and publish
+
+on:
+  workflow_call:
+    inputs:
+      install:
+        description: Installs what the game and its tests need, and builds the game if it has a build
+        type: string
+        required: true
+      test:
+        description: Runs the game's tests
+        type: string
+        required: true
+    secrets:
+      CLOUDFLARE_API_TOKEN:
+        required: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: ${{ inputs.install }}
+      - run: npx playwright install --with-deps chromium
+      - run: ${{ inputs.test }}
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          wranglerVersion: '4'
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: 46afa50c9ac72739c7fef8822be82e33
