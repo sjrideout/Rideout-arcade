@@ -1,7 +1,7 @@
 # Code the games share
 
-Each game uses a numbered version (a git tag such as `kit-v4`), so a change here reaches a game only when that game moves to a newer number.
-`tests/kit.mjs` checks the browser test itself. To release a change: merge it, then tag `main` with the next number. Never move a tag that a game already uses.
+Each game uses a numbered version (a git tag such as `kit-v5`), so a change here reaches a game only when that game moves to a newer number.
+`tests/kit.mjs` checks the browser test, and `tests/offline.mjs` checks the offline copy. To release a change: merge it, then tag `main` with the next number. Never move a tag that a game already uses.
 
 ## Browser test: `smoke.mjs`
 
@@ -25,8 +25,20 @@ await smoke({
 Install it, along with the right version of Playwright, with:
 
 ```bash
-npm install --no-save https://codeload.github.com/sjrideout/Rideout-arcade/tar.gz/refs/tags/kit-v4
+npm install --no-save https://codeload.github.com/sjrideout/Rideout-arcade/tar.gz/refs/tags/kit-v5
 ```
+
+## Offline copy: `offline.mjs`
+
+Writes `sw.js`, which keeps the whole game on the device so it opens without a connection. Run it after the build, with the finished folder and the game's name:
+
+```bash
+node node_modules/game-kit/kit/offline.mjs dist my-game
+```
+
+An update downloads only the files that changed. It takes over once every file has arrived and is the right one, and until then the older version keeps working. Saved progress is never touched. A third setting leaves files out, as a pattern such as `'^licenses'`.
+
+The game's page registers `sw.js` and decides when to reload for an update, so a game in progress is never interrupted. Never rename `sw.js` or change the game's name, because copies already on people's devices look for both.
 
 ## Publishing: `.github/workflows/publish.yml`
 
@@ -49,9 +61,9 @@ concurrency:
 
 jobs:
   publish:
-    uses: sjrideout/Rideout-arcade/.github/workflows/publish.yml@kit-v4
+    uses: sjrideout/Rideout-arcade/.github/workflows/publish.yml@kit-v5
     with:
-      install: npm install --no-save https://codeload.github.com/sjrideout/Rideout-arcade/tar.gz/refs/tags/kit-v4
+      install: npm install --no-save https://codeload.github.com/sjrideout/Rideout-arcade/tar.gz/refs/tags/kit-v5
       test: node tests/smoke.mjs
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
